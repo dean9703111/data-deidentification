@@ -96,6 +96,13 @@ export default defineConfig({
   plugins: [buildDate(), llmsFull(), ocrAssets()],
   build: {
     target: 'es2022',
+    rolldownOptions: {
+      output: {
+        // The pdf.js worker ships as .mjs, which many static servers (e.g. nginx) serve as
+        // application/octet-stream; browsers refuse to run that as a module, so emit it as .js.
+        assetFileNames: ({ names }) => (names[0]?.endsWith('.mjs') ? 'assets/[name]-[hash].js' : 'assets/[name]-[hash][extname]'),
+      },
+    },
   },
   test: {
     environment: 'jsdom',
